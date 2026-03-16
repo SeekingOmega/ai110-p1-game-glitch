@@ -60,3 +60,16 @@ def test_new_game_resets_attempts_to_zero():
     )
     _apply_new_game_reset(state)
     assert state.attempts == 0
+
+
+# Regression test for: app initializing attempts to 1 instead of 0,
+# causing the attempt counter to show one attempt used before any guess.
+
+def test_initial_attempts_is_zero():
+    from pathlib import Path
+    from streamlit.testing.v1 import AppTest
+    app_path = str(Path(__file__).parent.parent / "app.py")
+    at = AppTest.from_file(app_path).run()
+    assert at.session_state["attempts"] == 0, (
+        "attempts must start at 0; starting at 1 burns an attempt before the first guess"
+    )
