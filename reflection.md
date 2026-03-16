@@ -13,6 +13,7 @@ Answer each question in 3 to 5 sentences. Be specific and honest about what actu
 3. The hints are the opposite of the direction I need to guess
 4. for certain input like `100` or `9`, the app will give random hint and doesn't stay consistent even though the input is unchanging
 5. When I switch between mode, only the `attempts left` number reset, not the range or the secret or the attempts I have made.
+6. History in the dev debug info section doesn't record my first guess
 
 ---
 

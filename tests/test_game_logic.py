@@ -124,6 +124,25 @@ def test_difficulty_switch_uses_correct_range_for_secret():
     assert 1 <= at.session_state["secret"] <= 50
 
 
+# Regression test for: debug history not showing the first guess.
+# Bug: the debug expander was rendered before the submit handler,
+# so history always showed the state from the previous render.
+
+def test_first_guess_appears_in_history_immediately():
+    from pathlib import Path
+    from streamlit.testing.v1 import AppTest
+    app_path = str(Path(__file__).parent.parent / "app.py")
+
+    at = AppTest.from_file(app_path).run()
+    at.session_state["secret"] = 42  # fix secret so guess is predictable
+    at.text_input[0].set_value("10").run()
+    at.button[0].click().run()  # Submit Guess
+
+    assert 10 in at.session_state["history"], (
+        "First guess must appear in history on the same render it was submitted"
+    )
+
+
 # Regression test for: app initializing attempts to 1 instead of 0,
 # causing the attempt counter to show one attempt used before any guess.
 
