@@ -88,6 +88,42 @@ def test_new_game_resets_attempts_to_zero():
     assert state.attempts == 0
 
 
+# Regression test for: switching difficulty not resetting game state.
+# Bug: session state was only initialized once; changing difficulty left
+# the old secret, attempts, history, and status in place.
+
+def test_difficulty_switch_resets_game_state():
+    from pathlib import Path
+    from streamlit.testing.v1 import AppTest
+    app_path = str(Path(__file__).parent.parent / "app.py")
+
+    # Start on Normal (default), simulate progress
+    at = AppTest.from_file(app_path).run()
+    at.session_state["attempts"] = 5
+    at.session_state["history"] = [10, 20, 30, 40, 50]
+    at.session_state["status"] = "lost"
+
+    # Switch to Easy
+    at.sidebar.selectbox[0].set_value("Easy").run()
+
+    assert at.session_state["attempts"] == 0
+    assert at.session_state["history"] == []
+    assert at.session_state["status"] == "playing"
+    low, high = 1, 20  # Easy range from get_range_for_difficulty
+    assert low <= at.session_state["secret"] <= high
+
+
+def test_difficulty_switch_uses_correct_range_for_secret():
+    from pathlib import Path
+    from streamlit.testing.v1 import AppTest
+    app_path = str(Path(__file__).parent.parent / "app.py")
+
+    at = AppTest.from_file(app_path).run()
+    # Switch to Hard (range 1-50)
+    at.sidebar.selectbox[0].set_value("Hard").run()
+    assert 1 <= at.session_state["secret"] <= 50
+
+
 # Regression test for: app initializing attempts to 1 instead of 0,
 # causing the attempt counter to show one attempt used before any guess.
 
