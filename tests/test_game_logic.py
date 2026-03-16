@@ -16,6 +16,16 @@ def test_guess_too_low():
     outcome, _ = check_guess(40, 50)
     assert outcome == "Too Low"
 
+def test_hint_tells_player_to_go_lower_when_guess_too_high():
+    # guess=60 > secret=50 → player needs to guess lower
+    _, message = check_guess(60, 50)
+    assert "LOWER" in message, f"Expected hint to say LOWER, got: {message}"
+
+def test_hint_tells_player_to_go_higher_when_guess_too_low():
+    # guess=40 < secret=50 → player needs to guess higher
+    _, message = check_guess(40, 50)
+    assert "HIGHER" in message, f"Expected hint to say HIGHER, got: {message}"
+
 
 # Regression test for: new_game button not resetting status to "playing"
 # Bug: the new_game handler reset `attempts` and `secret` but left
