@@ -27,6 +27,22 @@ def test_hint_tells_player_to_go_higher_when_guess_too_low():
     assert "HIGHER" in message, f"Expected hint to say HIGHER, got: {message}"
 
 
+# Regression test for: secret cast to str on even attempts causing wrong
+# hints via lexicographic comparison (e.g. "9" > "50" is True, "100" > "50" is False)
+
+def test_hint_correct_for_single_digit_guess_below_secret():
+    # "9" > "50" lexicographically — if secret is str this wrongly returns Too High
+    outcome, message = check_guess(9, 50)
+    assert outcome == "Too Low"
+    assert "HIGHER" in message
+
+def test_hint_correct_for_triple_digit_guess_above_secret():
+    # "100" > "50" is False lexicographically — if secret is str this wrongly returns Too Low
+    outcome, message = check_guess(100, 50)
+    assert outcome == "Too High"
+    assert "LOWER" in message
+
+
 # Regression test for: new_game button not resetting status to "playing"
 # Bug: the new_game handler reset `attempts` and `secret` but left
 # `status` as "won"/"lost", causing st.stop() to block all further
