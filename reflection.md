@@ -23,6 +23,10 @@ Answer each question in 3 to 5 sentences. Be specific and honest about what actu
 - Give one example of an AI suggestion that was correct (including what the AI suggested and how you verified the result).
 - Give one example of an AI suggestion that was incorrect or misleading (including what the AI suggested and how you verified the result).
 
+I used claude code for this project. One example of the AI was correct was that it correctly initialize the attempts number to `0`. However, the test it gave was incorrect because in the test function, it just initialize a local varaible and test against that local variable. I have to prompt it to actually run the streamlit app and test the app session state.
+
+Another thing that broke was the commit messages the AI gave. When there's a `""` in the commit message. The AI doesn't escape the quotation mark, which stop my from running the commit command if I just blindly copy and paste.
+
 ---
 
 ## 3. Debugging and testing your fixes
@@ -32,11 +36,20 @@ Answer each question in 3 to 5 sentences. Be specific and honest about what actu
   and what it showed you about your code.
 - Did AI help you design or understand any tests? How?
 
+I did 3 things to examine if the bug is fixed: 
+1. closely examine the logic of the code changes that claude suggested
+2. study the logic of the test cases claude suggested to see if it actually tests the thing it's supposed to and then run the test
+3. end to end test: run the app and test the feature manually
+
+AI helped me with the tests that deal with sesstion states because I didn't know how to write test code that runs a test instance of the app and inspect session state of that instance.
+
 ---
 
 ## 4. What did you learn about Streamlit and state?
 
 - How would you explain Streamlit "reruns" and session state to a friend who has never used Streamlit?
+
+Every time you interact with a Streamlit app, the entire script re-runs from top to bottom. Normal variables get wiped, so Streamlit gives you session_state to hold onto values across those reruns. The tricky part is that the order your code runs matters: if you read session_state before you update it in the same run, you'll see stale data, which is exactly why the debug panel wasn't showing the first guess mentioned in bug #6.
 
 ---
 
@@ -46,3 +59,7 @@ Answer each question in 3 to 5 sentences. Be specific and honest about what actu
   - This could be a testing habit, a prompting strategy, or a way you used Git.
 - What is one thing you would do differently next time you work with AI on a coding task?
 - In one or two sentences, describe how this project changed the way you think about AI generated code.
+
+I will start follow the flow I mentioned in section 3 religiously to make sure I don't blindly trust AI code. Also, I didn't have a habit of making 1 commits per bug fixes or feature before. I'll start doing that now. And `escape quotation marks in the commit messages you give me` is making it to all my future `CLAUDE.md`
+
+AI code, while can seem impressive, at times can be misleading and have superfical affect like how it claim to test a feature in the app, but all it did was initialize a local variable in the test function that has no connection to the app, test against that local var, and claimed that it has tested the app

@@ -25,13 +25,30 @@ It wrote the code, ran away, and now the game is unplayable.
 
 ## 📝 Document Your Experience
 
-- [ ] Describe the game's purpose.
-- [ ] Detail which bugs you found.
-- [ ] Explain what fixes you applied.
+**Describe the game's purpose.**
+
+A number guessing game where you try to guess a secret number within a limited number of attempts. The sidebar lets you pick a difficulty that changes the range and attempt limit. Each guess gives you a hint to go higher or lower, and you get a score based on how fast you win.
+
+**Detail which bugs you found.**
+1. The `new game` button only reset `attempts` and `secret` but left `status` as `won`/`lost`, so the game blocked you from playing again
+2. The app started with 1 attempt already counted before any guess was made
+3. The hints were backwards — Too High said "Go HIGHER" and Too Low said "Go LOWER"
+4. For inputs like `9` or `100`, hints were inconsistent because the secret was being cast to a string on even attempts, making comparisons lexicographic instead of numeric
+5. Switching difficulty didn't reset the secret, attempts, or history — only the attempt limit display updated
+6. The debug history panel didn't show the first guess because it rendered before the submit handler ran
+
+**Explain what fixes you applied.**
+1. Reset `status` and `history` in the new game handler
+2. Changed `attempts` initialization from `1` to `0`
+3. Swapped the hint messages in `check_guess`
+4. Removed the even-attempt string cast of the secret in `app.py`
+5. Added difficulty tracking in `session_state` to detect changes and reset game state; also fixed the hardcoded range display and new game secret range
+6. Moved the debug panel below the submit handler and replaced the expander with a keyed checkbox so it stays open across reruns
+
 
 ## 📸 Demo
 
-- [ ] [Insert a screenshot of your fixed, winning game here]
+![Demo of the fixed game](./winning%20game.png)
 
 ## 🚀 Stretch Features
 
