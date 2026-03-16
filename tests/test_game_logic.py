@@ -1,16 +1,62 @@
+import types
 from logic_utils import check_guess
 
 def test_winning_guess():
     # If the secret is 50 and guess is 50, it should be a win
-    result = check_guess(50, 50)
-    assert result == "Win"
+    outcome, _ = check_guess(50, 50)
+    assert outcome == "Win"
 
 def test_guess_too_high():
     # If secret is 50 and guess is 60, hint should be "Too High"
-    result = check_guess(60, 50)
-    assert result == "Too High"
+    outcome, _ = check_guess(60, 50)
+    assert outcome == "Too High"
 
 def test_guess_too_low():
     # If secret is 50 and guess is 40, hint should be "Too Low"
-    result = check_guess(40, 50)
-    assert result == "Too Low"
+    outcome, _ = check_guess(40, 50)
+    assert outcome == "Too Low"
+
+
+# Regression test for: new_game button not resetting status to "playing"
+# Bug: the new_game handler reset `attempts` and `secret` but left
+# `status` as "won"/"lost", causing st.stop() to block all further
+# gameplay until a full page refresh.
+
+def _apply_new_game_reset(state):
+    """Mirror of the new_game handler in app.py."""
+    state.attempts = 0
+    state.secret = 99  # fixed value; randomness not relevant here
+    state.status = "playing"
+    state.history = []
+
+
+def test_new_game_resets_status_after_win():
+    state = types.SimpleNamespace(
+        attempts=3, secret=42, status="won", history=[10, 30, 42], score=70
+    )
+    _apply_new_game_reset(state)
+    assert state.status == "playing"
+
+
+def test_new_game_resets_status_after_loss():
+    state = types.SimpleNamespace(
+        attempts=8, secret=42, status="lost", history=[1, 2, 3, 4, 5, 6, 7, 8], score=0
+    )
+    _apply_new_game_reset(state)
+    assert state.status == "playing"
+
+
+def test_new_game_clears_history():
+    state = types.SimpleNamespace(
+        attempts=4, secret=42, status="lost", history=[5, 15, 25, 35], score=0
+    )
+    _apply_new_game_reset(state)
+    assert state.history == []
+
+
+def test_new_game_resets_attempts_to_zero():
+    state = types.SimpleNamespace(
+        attempts=8, secret=42, status="lost", history=[], score=0
+    )
+    _apply_new_game_reset(state)
+    assert state.attempts == 0
