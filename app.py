@@ -1,6 +1,11 @@
 import random
 import streamlit as st
-from logic_utils import get_range_for_difficulty, parse_guess, check_guess, update_score
+from logic_utils import (
+    get_range_for_difficulty,
+    parse_guess,
+    check_guess,
+    update_score,
+)
 
 st.set_page_config(page_title="Glitchy Guesser", page_icon="🎮")
 
@@ -15,12 +20,12 @@ difficulty = st.sidebar.selectbox(
     index=1,
 )
 
-attempt_limit_map = {
+ATTEMPT_LIMIT_MAP = {
     "Easy": 6,
     "Normal": 8,
     "Hard": 5,
 }
-attempt_limit = attempt_limit_map[difficulty]
+attempt_limit = ATTEMPT_LIMIT_MAP[difficulty]
 
 low, high = get_range_for_difficulty(difficulty)
 

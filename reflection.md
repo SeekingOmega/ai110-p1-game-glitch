@@ -63,3 +63,7 @@ Every time you interact with a Streamlit app, the entire script re-runs from top
 I will start follow the flow I mentioned in section 3 religiously to make sure I don't blindly trust AI code. Also, I didn't have a habit of making 1 commits per bug fixes or feature before. I'll start doing that now. And `escape quotation marks in the commit messages you give me` is making it to all my future `CLAUDE.md`
 
 AI code, while can seem impressive, at times can be misleading and have superfical affect like how it claim to test a feature in the app, but all it did was initialize a local variable in the test function that has no connection to the app, test against that local var, and claimed that it has tested the app
+
+---
+
+## Please check my commit history to see the work for optional extensions challenge #3.
